@@ -46,7 +46,7 @@ public class A {
 		return l;
 	}
 
-	public short getThird(int i) {
+	public int getThird(int i) {
 		System.out.println("006");
 		return k;
 	}
