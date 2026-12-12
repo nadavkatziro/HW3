@@ -4,14 +4,11 @@ package il.ac.tau.cs.software1.polynomial;
  * A polynomial with real coefficients: p(x) = a0 + a1*x + a2*x^2 + ... + an*x^n
  */
 public class Polynomial {
+	
+	private double[] polynom;
 
-	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays only.
-
-	/*
-	 * Creates the zero polynomial: p(x) = 0 for every x.
-	 */
 	public Polynomial() {
-		// TODO (Question 1): implement
+		polynom = new double[] {0};
 	}
 
 	/*
@@ -21,8 +18,12 @@ public class Polynomial {
 	 * @pre: coefficients != null && coefficients.length >= 1
 	 * @post: later changes to the given array do not change this polynomial
 	 */
+	
 	public Polynomial(double[] coefficients) {
-		// TODO (Question 1): implement
+		polynom = new double[coefficients.length];
+		for( int i=0 ; i < coefficients.length ; i ++) {
+			polynom[i] = coefficients[i];
+		}
 	}
 
 	/*
@@ -30,7 +31,11 @@ public class Polynomial {
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
-		// TODO (Question 1): implement
+		for(int deg = this.polynom.length - 1; deg > 0; deg--) {
+			if(this.polynom[deg] != 0) {
+				return deg;
+			}
+		}
 		return 0;
 	}
 
@@ -41,7 +46,11 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		// TODO (Question 1): implement
+		if( n < this.polynom.length) {
+		if( this.polynom[n] != 0) {
+			return this.polynom[n];
+		}
+	}
 		return 0.0;
 	}
 
@@ -52,7 +61,18 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		if(this.polynom.length <= n) {
+			double[] temp = new double[n+1];
+			for( int i=0 ; i < this.polynom.length ; i++) {
+				temp[i] = this.polynom[i];
+			}
+			temp[n] = c;
+			this.polynom = temp;
+		}
+			
+		else {
+			this.polynom[n] = c;
+		}
 	}
 
 	/*
@@ -61,8 +81,13 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int high = (polynomial.getDegree() > this.getDegree()) ? polynomial.getDegree() : this.getDegree();
+		Polynomial res = new Polynomial();
+		for(int i = 0 ; i <= high ; i++) {
+			res.setCoefficient(i, this.getCoefficient(i) + polynomial.getCoefficient(i));
+		}
+		return res;
+
 	}
 
 	/*
@@ -71,16 +96,27 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		if(a == 0){
+			return new Polynomial();
+		}
+
+		Polynomial res = new Polynomial();
+		res.setCoefficient(this.getDegree(), this.getCoefficient(getDegree()) * a);
+		for(int i =0 ; i < this.getDegree() ; i++) {
+			res.setCoefficient(i, this.getCoefficient(i) * a);
+			}
+		return res;
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double res = 0;
+		for(int i = 0 ; i <= this.getDegree() ; i++) {
+			res += this.getCoefficient(i) * Math.pow(x, i);
+		}
+		return res;
 	}
 
 	/*
@@ -91,8 +127,16 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		if( this.getDegree() == 0) {
+			return new Polynomial();
+		}
+
+		Polynomial der = new Polynomial();
+		der.setCoefficient(this.getDegree() - 1, 0);
+		for( int i = 0; i < this.getDegree() ; i ++) {
+			der.setCoefficient(i, this.getCoefficient(i+1) * (i + 1));
+		}
+		return der;
 	}
 
 	/*
@@ -101,7 +145,12 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
-		return false;
+		Polynomial dev_1 = this.getFirstDerivation();
+		Polynomial dev_2 = dev_1.getFirstDerivation();
+
+		double first = dev_1.computePolynomial(x);
+		double second = dev_2.computePolynomial(x);
+
+		return (first == 0 && second != 0);
 	}
 }
